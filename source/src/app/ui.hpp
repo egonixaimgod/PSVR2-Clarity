@@ -67,6 +67,7 @@ public:
     void Block(bool on) { blocked_ = on; }
 
     bool AnyActive() const { return active_ != 0; }
+    void Pointer() const; // WM_SETCURSOR: the hand over what can be pressed, the arrow elsewhere
     void Invalidate();
 
 private:
@@ -75,6 +76,7 @@ private:
     HWND hwnd_ = nullptr;
     float scale_ = 1, mx_ = -1, my_ = -1;
     bool down_ = false, pressed_ = false, released_ = false, blocked_ = false;
+    bool hand_ = false, over_ = false; // the pointer is the hand; this frame: the mouse is on something to press
     int active_ = 0;
     float scroll_ = 0, content_h_ = 0;
     ULONG_PTR token_ = 0;

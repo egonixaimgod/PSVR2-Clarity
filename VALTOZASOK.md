@@ -4,6 +4,11 @@ A **Következő** alá kerül, ami a legutóbbi build óta változott. A feltöl
 
 ## Következő
 
+## build 009 (2027-01-02)
+
+- Az egér kézre vált, ha olyan helyen áll, amire rá lehet kattintani.
+- A DLSS 5 kinézete oldalon a visszaállító gomb neve: **Vissza az alapra**.
+
 ## build 008 (2027-01-01)
 
 - Frissítés a programból: induláskor megnézi, van-e a GitHubon újabb build, és megkérdezi, felrakja-e. Egy pipával kikapcsolható. Bal alul a **Frissítések keresése** gombbal bármikor megnézheted.

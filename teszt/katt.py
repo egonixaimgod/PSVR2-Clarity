@@ -27,7 +27,7 @@ for i,x in enumerate((785,885,990)): a.katt(x,196); kell(g('nr.style')==str(i),'
 for k,x in (('nr.intensity',382),('nr.local_structure',652),('nr.local_tone',920)): a.katt(x,400); v=float(g(k)); kell(.4<v<.6,k+' feleig -> %.2f'%v)
 a.katt(965,526); kell(g('nr.preset')=='1','regi modell'); a.katt(800,526); kell(g('nr.preset')=='0','uj modell')
 for i,x in enumerate((768,847,925,1003)): a.katt(x,654); kell(g('nr.cadence')==str(i+1),'DLSS 5 minden %d. kepkockan'%(i+1))
-a.katt(368,770); kell([g('nr.'+k) for k in ('style','intensity','local_structure','local_tone')]==['1','1.000','1.000','0.000'],'vissza a Vodkara')
+a.katt(368,770); kell([g('nr.'+k) for k in ('style','intensity','local_structure','local_tone')]==['1','1.000','1.000','0.000'],'vissza az alapra')
 a.katt(100,200); time.sleep(.2); a.katt(500,196); kell(g('post.enabled')=='1','post be'); a.kep('k3.png')
 for k,x,y in (('post.sharpen',450,332),('post.detail',850,332),('post.contrast',500,414),('post.saturation',900,414)):
     e=g(k); a.katt(x,y); kell(g(k)!=e,k+' %s -> %s'%(e,g(k)))

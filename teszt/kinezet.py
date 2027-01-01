@@ -8,7 +8,7 @@ k=ctypes.windll.kernel32; k.CreateMutexW.restype=ctypes.c_void_p; m=k.CreateMute
 DLL=os.path.join(T,'app','layer','PSVR2Clarity_XR.dll'); src=np.array(Image.open(os.path.join(T,'kep','video8k.ppm')))
 B={'general.enabled':1,**MA.A,'nr.dlss_sr':0,'nr.dlss_rr':0,**MA.F(.4,1),'nr.dlss_only':0,'nr.preset':0,'nr.style':1,'nr.intensity':1,'nr.local_structure':1,'nr.local_tone':0}
 P={**B,'general.enabled':0,'post.enabled':1,**{'post.'+x:0 for x in ('sharpen','detail','contrast')},'post.saturation':1}
-K={'nr':{'alap (Vodka)':{},'stilus 0':{'nr.style':0},'stilus 2':{'nr.style':2},'ero 0':{'nr.intensity':0},'ero 0.5':{'nr.intensity':.5},'struktura 0':{'nr.local_structure':0},'tonus 1':{'nr.local_tone':1},'regi modell':{'nr.preset':1}},
+K={'nr':{'alap':{},'stilus 0':{'nr.style':0},'stilus 2':{'nr.style':2},'ero 0':{'nr.intensity':0},'ero 0.5':{'nr.intensity':.5},'struktura 0':{'nr.local_structure':0},'tonus 1':{'nr.local_tone':1},'regi modell':{'nr.preset':1}},
  'post':{'minden 0':{},'elesites .5':{'post.sharpen':.5},'reszlet .5':{'post.detail':.5},'kontraszt':{'post.contrast':.3},'szin 1.5':{'post.saturation':1.5},'szin 0':{'post.saturation':0}},
  'nulla':{'ero 0':{'nr.intensity':0},'0 ero, 0 str':{'nr.intensity':0,'nr.local_structure':0},'csak foveated':{'general.enabled':1,'nr.dlss_only':1}}}
 hf=lambda a:(np.abs(np.diff(a.mean(2),axis=1)).mean()+np.abs(np.diff(a.mean(2),axis=0)).mean())

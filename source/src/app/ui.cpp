@@ -73,6 +73,8 @@ void Context::MakeFonts() {
 
 void Context::FreeFonts() { for (auto& f : fonts_) { delete (G::Font*)f; f = nullptr; } }
 
+void Context::Pointer() const { SetCursor(LoadCursorW(nullptr, hand_ ? IDC_HAND : IDC_ARROW)); }
+
 void Context::Invalidate() { if (hwnd_) InvalidateRect(hwnd_, nullptr, FALSE); }
 
 bool Context::Message(UINT msg, WPARAM wp, LPARAM lp) {
@@ -149,6 +151,11 @@ void Context::EndFrame() {
     BitBlt(target_, 0, 0, w_, h_, mem_dc_, 0, 0, SRCCOPY);
     if (released_) active_ = 0;
     pressed_ = released_ = false;
+    if (over_ != hand_) { // (also when the page changes or scrolls under a mouse that stands still)
+        hand_ = over_;
+        if (mx_ >= 0 || down_) Pointer();
+    }
+    over_ = false;
 }
 
 // ---- drawing -------------------------------------------------------------------
@@ -331,6 +338,7 @@ bool Context::Hover(const Rect& r) const { return !blocked_ && mx_ >= 0 && r.Con
 bool Context::Click(int id, const Rect& r, bool enabled) {
     const bool hover = enabled && Hover(r);
     if (hover && pressed_ && !active_) active_ = id;
+    if (hover && (!down_ || active_ == id)) over_ = true;
     return hover && released_ && active_ == id;
 }
 
@@ -347,6 +355,7 @@ void Context::Switch(const Rect& r, bool on, bool enabled, float size) {
 bool Context::Slider(int id, const Rect& r, const wchar_t* label, float& v, float lo, float hi, const wchar_t* fmt, float shown_x, bool enabled) {
     const Rect track{r.x + S(8), r.y + S(29), r.w - S(16), S(6)}, hit{r.x, track.y - S(10), r.w, S(26)};
     if (enabled && Hover(hit) && pressed_ && !active_) active_ = id;
+    if (enabled && (down_ ? active_ == id : Hover(hit))) over_ = true;
     const bool drag = enabled && active_ == id && (down_ || pressed_ || released_);
     if (drag) v = lo + std::clamp((mx_ - track.x) / track.w, 0.f, 1.f) * (hi - lo);
     wchar_t b[64];

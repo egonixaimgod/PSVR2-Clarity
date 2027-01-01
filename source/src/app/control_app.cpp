@@ -31,9 +31,9 @@ namespace nvr { DWORD WINAPI GameWatchThread(void* quit_event); } // agent.cpp, 
 
 namespace {
 
-// DLSS 5 as Vodka runs it in GTA VI: the newest model, Natural, full detail, the game's own light and shadow, and the
+// The base look of DLSS 5: the newest model, Natural, full detail, the game's own light and shadow, and the
 // model finds faces by itself. At full resolution, one pass.
-void VodkaLook(Settings& s) {
+void BaseLook(Settings& s) {
     s.preset = 0;
     s.style = 1;
     s.intensity = 1.f;
@@ -291,7 +291,7 @@ float App::PageLook(float x, float y, float w) {
     Head(x, y, w, 76 + kNote, Pic::Palette, L"Stílus", L"A DLSS 5 összhatása.", 350);
     if (ui.Segmented(31, R(x + w - 340, y + 19, 320, 38), s.style, {L"Standard", L"Natural", L"Cinematic"})) Save();
     y += 76 + kNote + 10;
-    Note(x, y - 10, w, L"Standard: az NVIDIA alapbeállítása. Natural: természetesebb fények és árnyékok, ez van a Vodkában is. Cinematic: erősebb, filmszerű.");
+    Note(x, y - 10, w, L"Standard: az NVIDIA alapbeállítása. Natural: természetesebb fények és árnyékok. Cinematic: erősebb, filmszerű.");
     Head(x, y, w, 150 + kNote, Pic::Sliders, L"Mennyire szóljon bele?", L"Azonnal látszik a headsetben, amikor elengeded a csúszkát.", 20);
     const float third = (w - 40 - 48) / 3;
     if (ui.Slider(30, R(x + 20, y + 82, third, 50), L"Erősség", s.intensity, 0.f, 1.f, L"%.0f%%", 100.f)) Save();
@@ -314,7 +314,7 @@ float App::PageLook(float x, float y, float w) {
         y += 76 + 10;
     }
     y += 6;
-    if (ui.Button(37, R(x, y, 260, 40), L"Vissza a Vodka beállításra")) { VodkaLook(s); Save(); Toast(L"Vodka beállítás visszaállítva"); }
+    if (ui.Button(37, R(x, y, 260, 40), L"Vissza az alapra")) { BaseLook(s); Save(); Toast(L"Visszaállítva az alapra"); }
     ui.Text(R(x + 276, y, w - 276, 40), L"Ez az oldal csak a DLSS 5 kapcsolóval együtt számít.", Font::Small, color::Muted);
     return y + 40;
 }
@@ -569,10 +569,10 @@ void Clean(Settings& s) {
         s.foveated = true;
         s.center = CenterMode::EyeTracking;
         s.fg_mode = 0;
-        VodkaLook(s);
+        BaseLook(s);
     }
     Settings d;
-    VodkaLook(d);
+    BaseLook(d);
     d.fork_rev = 1;
     d.update_notice = s.update_notice; d.shortcut_for = s.shortcut_for;
     // the Game page
@@ -635,6 +635,7 @@ void CloseDown() {
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     App& a = g_app;
+    if (msg == WM_SETCURSOR && LOWORD(lp) == HTCLIENT) { a.ui.Pointer(); return TRUE; }
     if (a.ui.Message(msg, wp, lp)) return 0;
     switch (msg) {
     case WM_CREATE:

@@ -46,6 +46,7 @@ A `teszt\` mappában vannak (Python, `numpy`, `pillow`), headset nélkül futnak
 cd teszt
 python matrix.py a1                 # egy eset: az történik-e, ami be van állítva (a*: DLSS 5 nélkül, b*: DLSS 5-tel)
 python katt.py                      # az ablak minden gombja
+python kez.py                       # az egérmutató: kéz, ahol kattintani lehet (terkep post: képre rajzolva)
 python elo.py ketto                 # átkapcsolások játék közben; fgfov: foveated állítgatása frame generation mellett
 python ovr.py dlss5                 # SteamVR-es játék (fg, post, vrs25, ...)
 python kinez.py                     # az ablak képei a README-hez (kepek/)
