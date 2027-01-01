@@ -1,0 +1,28 @@
+# A fordító (939 MB): a README írja le, honnan kell letölteni
+/tools/
+
+# A kész program: a Releases oldalról tölthető le, zipben
+/PSVR2Clarity/
+
+# Az NVIDIA fájljai sehol ne kerüljenek fel: nem a mieink, és a nagyobbik a GitHub 100 MB-os határát is átlépi
+nvngx_*.dll
+
+# Fordításkor újra elkészül
+/source/build/
+
+# A tesztek futás közben készített fájljai
+/teszt/la/
+/teszt/app/
+/teszt/shadercache/
+/teszt/kep/*
+!/teszt/kep/*.jpg
+*.obj
+__pycache__/
+
+# Személyes
+/Screenshots/
+*.lnk
+*.log
+*.dmp
+config.ini
+/.claude/

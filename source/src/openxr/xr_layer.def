@@ -1,0 +1,6 @@
+EXPORTS
+    xrNegotiateLoaderApiLayerInterface
+    Nvr_SelfTest
+    Nvr_FgSelfTest
+    Nvr_FgPrepare
+    Nvr_PairTest

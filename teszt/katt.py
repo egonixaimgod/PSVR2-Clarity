@@ -1,0 +1,35 @@
+from ablak import *
+import alszem,sys
+hiba=0
+def kell(ok,mit):
+    global hiba; hiba+=not ok; print('OK   ' if ok else 'HIBA ',mit)
+a=Ablak('katt'); time.sleep(1.2); g=lambda k: a.ini(k)
+all_=lambda: (g('general.enabled'),g('nr.dlss_only'))
+kell(g('general.enabled')=='0','indulaskor minden ki')
+a.katt(400,60); kell(all_()==('1','0'),'DLSS 5 be'); a.kep('k1.png')
+a.katt(900,60); kell(all_()==('1','1'),'Without DLSS 5 be, a DLSS 5 magatol ki')
+a.katt(900,60); kell(g('general.enabled')=='0','ujra ranyomva ki'); a.katt(900,60)
+a.katt(324,250); kell(g('nr.dlss_sr')=='0','DLSS ki')
+for i,n in ((4,'Ultra Performance'),(3,'Performance'),(2,'Balanced'),(1,'Quality'),(0,'DLAA')): a.katt(455+131*i,250); kell((g('nr.dlss_sr'),g('nr.dlss_sr_mode'))==('1',str(i)),'DLSS '+n); a.kep('m%d.png'%i) if i==4 else None
+a.katt(500,378); rr=g('nr.dlss_rr'); a.katt(500,378); kell(rr=='0' and g('nr.dlss_rr')=='1','Ray Reconstruction ki, be')
+for i,x in enumerate((765,819,873,927,981)): a.katt(x+20,506); kell(g('nr.vsr')==str(i),'Super Resolution %d'%i)
+for i,x in enumerate((735,803,872,941,1010)): a.katt(x,560); kell(g('nr.vsr_source')==str(i),'video merete %d'%i)
+a.kep('k5.png'); a.katt(735,560); a.katt(785,506); kell(g('nr.vsr')=='0' and g('nr.vsr_source')=='0','Super Resolution ki')
+for i,x in enumerate((877,943,1010)): a.katt(x,634); kell((g('framegen.enabled'),g('framegen.mode'))==('1',str(i)),'Frame generation %dx'%(i+2))
+a.katt(810,634); kell(g('framegen.enabled')=='0','Frame generation ki')
+for x,v in ((734,0),(802,3072),(870,4096),(939,5120),(1008,6144)): a.katt(x,762); kell(g('general.eye_width')==str(v),'jatek felbontasa %d'%v)
+a.katt(500,890); kell((g('foveated.enabled'),g('foveated.game_vrs'))==('0','0'),'Foveated ki'); a.katt(500,890); kell((g('foveated.enabled'),g('foveated.game_vrs'))==('1','1'),'Foveated be')
+a.katt(320,975); kell(g('foveated.center')=='0','Kozepen'); a.katt(440,975); kell(g('foveated.center')=='1','Ahova nezek')
+for x,v in ((540,.30),(652,.65),(764,1.0)): a.katt(x,964); w=float(g('foveated.width')); kell(abs(w-v)<.02 and abs(float(g('foveated.height'))-min(1,w*.916))<.01,'teljes felbontasu resz %.0f%% -> %.2f'%(v*100,w))
+for x,v in ((812,'0.25'),(842,'0.35'),(884,'0.50'),(947,'0.70'),(1036,'1.00')): a.katt(x,964); kell(g('foveated.outer_scale')==v and g('foveated.game_vrs')==str(int(v!='1.00')),'a tobbi felbontasa '+v+' -> '+g('foveated.outer_scale'))
+a.kep('k2.png'); a.katt(100,150); time.sleep(.2)
+for i,x in enumerate((785,885,990)): a.katt(x,196); kell(g('nr.style')==str(i),'stilus %d'%i)
+for k,x in (('nr.intensity',382),('nr.local_structure',652),('nr.local_tone',920)): a.katt(x,400); v=float(g(k)); kell(.4<v<.6,k+' feleig -> %.2f'%v)
+a.katt(965,526); kell(g('nr.preset')=='1','regi modell'); a.katt(800,526); kell(g('nr.preset')=='0','uj modell')
+for i,x in enumerate((768,847,925,1003)): a.katt(x,654); kell(g('nr.cadence')==str(i+1),'DLSS 5 minden %d. kepkockan'%(i+1))
+a.katt(368,770); kell([g('nr.'+k) for k in ('style','intensity','local_structure','local_tone')]==['1','1.000','1.000','0.000'],'vissza a Vodkara')
+a.katt(100,200); time.sleep(.2); a.katt(500,196); kell(g('post.enabled')=='1','post be'); a.kep('k3.png')
+for k,x,y in (('post.sharpen',450,332),('post.detail',850,332),('post.contrast',500,414),('post.saturation',900,414)):
+    e=g(k); a.katt(x,y); kell(g(k)!=e,k+' %s -> %s'%(e,g(k)))
+a.katt(500,514); kell(g('stereo.boost')=='1','3D melyseg be'); e=g('stereo.shift'); a.katt(800,582); kell(g('stereo.shift')!=e,'3D ereje %s -> %s'%(e,g('stereo.shift'))); a.kep('k4.png')
+a.zar(); kell(reteg()==[] and a.p.returncode==0,'bezaras utan semmi nem marad'); print('hiba:',hiba)

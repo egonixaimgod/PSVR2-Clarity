@@ -1,0 +1,6 @@
+EXPORTS
+    vkNegotiateLoaderLayerInterfaceVersion
+    vkGetInstanceProcAddr
+    vkGetDeviceProcAddr
+    Nvr_VkDeviceInfo
+    Nvr_VkDevices
