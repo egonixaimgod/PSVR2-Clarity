@@ -92,6 +92,6 @@ A felépítés, a tesztek és a szabályok a [CLAUDE.md](CLAUDE.md) fájlban van
 
 ## Köszönet és licenc
 
-Nem hivatalos fork: az alapja a **Neural Rendering VR 4.7.6**, az érdem nagy része az ő szerzőié. A frame generation módszere az [OFXR-Bridge](https://github.com/tig3rmast3r/OFXR-Bridge) munkája. A teljes lista: [THIRD_PARTY_NOTICES.md](source/THIRD_PARTY_NOTICES.md).
+Nem hivatalos fork: az alapja a [**Neural Rendering VR 4.7.6**](https://github.com/BerZerker96/Neural-VR) (BerZerker96), az érdem nagy része az ő szerzőié. A frame generation módszere az [OFXR-Bridge](https://github.com/tig3rmast3r/OFXR-Bridge) munkája. A teljes lista: [THIRD_PARTY_NOTICES.md](source/THIRD_PARTY_NOTICES.md).
 
 Licenc: [GPL-3.0](LICENSE). Nincs kapcsolatban az NVIDIA-val, a Sonyval és a Valve-val. Az NVIDIA DLL-jeire az NVIDIA saját licence érvényes.

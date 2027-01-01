@@ -1,6 +1,6 @@
 # Third-party notices
 
-PSVR2 Clarity is an unofficial fork of Neural Rendering VR 4.7.6 (the program and everything below was made by its authors, under the
+PSVR2 Clarity is an unofficial fork of [Neural Rendering VR](https://github.com/BerZerker96/Neural-VR) 4.7.6, modified since December 2026 (the program and everything below was made by its authors, under the
 GNU General Public License v3.0 or later); the fork has the same license.
 It includes or builds on the following:
 
@@ -31,6 +31,9 @@ It includes or builds on the following:
 
 | [PSVR2Toolkit](https://github.com/BnuuySolutions/PSVR2Toolkit) by BnuuySolutions (`src/app/dll_check.cpp`) | not included: the window downloads its 0.2.1 driver from its own release page when asked to, checks its SHA-256 and keeps Sony's file | MIT |
 | [NVIDIA RTX Video Super Resolution](https://docs.nvidia.com/maxine/vfx/latest/) (`src/engine/engine.cpp`) | not included: the window downloads `nvngx_vsr.dll` from NVIDIA's own `nvidia-vfx` package (pypi.nvidia.com) when asked to and checks NVIDIA's signature | NVIDIA's own license |
+
+**Only in the tests** (`teszt`, not part of the program): Valve's `openvr_api.dll` (BSD-3-Clause, `third_party/licenses/OpenVR-LICENSE.txt`),
+the Khronos OpenXR loader (Apache-2.0, `third_party/licenses/OpenXR-LICENSE.txt`) and two portraits by NASA (`teszt/kep`, no endorsement implied).
 
 **Not included:** any NVIDIA or Sony binary.
 AMD and FidelityFX are trademarks of Advanced Micro Devices, Inc. NVIDIA, DLSS and RTX are trademarks of NVIDIA Corporation. Steam,
