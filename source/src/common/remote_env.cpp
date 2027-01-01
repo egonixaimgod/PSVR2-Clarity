@@ -77,11 +77,9 @@ std::wstring RemoteLayerSwitchOff(HANDLE p) {
 }
 
 std::wstring EnvFixDll() {
-    wchar_t pd[MAX_PATH] = {};
-    const DWORD n = GetEnvironmentVariableW(L"ProgramData", pd, MAX_PATH);
+    // only the program's own folders: C:\ProgramData can be written by every user of the computer
     const std::wstring dir = ModuleDir();
-    for (const std::wstring& d : {dir, dir + L"\\layer", dir + L"\\..\\layer",
-                                  (n ? std::wstring(pd) : std::wstring(L"C:\\ProgramData")) + L"\\" APP_ID_W L"\\layer"}) {
+    for (const std::wstring& d : {dir, dir + L"\\layer", dir + L"\\..\\layer"}) {
         const std::wstring p = d + L"\\" + kDll;
         if (IsFile(p)) return p;
     }

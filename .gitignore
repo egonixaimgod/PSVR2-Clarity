@@ -15,7 +15,8 @@ nvngx_*.dll
 /teszt/app/
 /teszt/shadercache/
 /teszt/kep/*
-!/teszt/kep/*.jpg
+!/teszt/kep/collins.jpg
+!/teszt/kep/crew.jpg
 *.obj
 __pycache__/
 

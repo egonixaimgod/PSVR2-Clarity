@@ -44,7 +44,10 @@ std::wstring DataDir() {
             dir = p;
             CoTaskMemFree(p);
         } else {
-            dir = L"C:\\ProgramData";
+            wchar_t tmp[MAX_PATH + 1] = {}; // the user's own folder; C:\ProgramData can be written by every user
+            const DWORD t = GetTempPathW(MAX_PATH + 1, tmp);
+            dir.assign(tmp, t && t <= MAX_PATH ? t : 0);
+            while (!dir.empty() && dir.back() == L'\\') dir.pop_back();
         }
     }
     const std::wstring old_dir = dir + L"\\NeuralRenderingVR"; // the program this fork was made from

@@ -4,6 +4,10 @@ A **Következő** alá kerül, ami a legutóbbi build óta változott. A feltöl
 
 ## Következő
 
+## build 007 (2027-01-01)
+
+- Biztonsági javítás: a program már nem tölt be DLL-t a közös `C:\ProgramData` mappából, ahová a gép más felhasználója is írhat.
+
 ## build 005 (2027-01-01)
 
 Az első build a GitHubon.

@@ -348,12 +348,6 @@ bool FileExists(const std::wstring& p) {
     return a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY);
 }
 
-std::wstring ProgramDataDir() {
-    wchar_t b[MAX_PATH] = {};
-    DWORD n = GetEnvironmentVariableW(L"ProgramData", b, MAX_PATH);
-    return n ? std::wstring(b) + L"\\" APP_ID_W : L"C:\\ProgramData\\" APP_ID_W;
-}
-
 } // namespace
 
 bool Runtime::ArchSpoofed() { return g_arch_spoofed != 0; }
@@ -370,7 +364,6 @@ bool Runtime::Init(ID3D12Device* device, const std::wstring& dll_path, uint64_t 
         ModuleDir(g_self) + L"\\" + nm,
         ModuleDir(g_self) + L"\\runtime\\" + nm,
         DataDir() + L"\\runtime\\" + nm,
-        ProgramDataDir() + L"\\runtime\\" + nm,
     };
     for (auto& c : candidates) {
         if (c.empty() || !FileExists(c)) continue;
