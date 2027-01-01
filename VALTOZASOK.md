@@ -4,6 +4,8 @@ A **Következő** alá kerül, ami a legutóbbi build óta változott. A feltöl
 
 ## Következő
 
+## build 005 (2027-01-01)
+
 Az első build a GitHubon.
 
 - DLSS 5, DLSS (DLAA, Quality, Balanced, Performance, Ultra Performance), Ray Reconstruction, RTX Super Resolution, frame generation (2x, 3x, 4x), szemkövetéses foveated rendering és Post-processing egy ablakból.
