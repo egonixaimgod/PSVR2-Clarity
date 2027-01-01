@@ -1,5 +1,6 @@
 import os,re,subprocess,shutil,time
 T=os.path.dirname(os.path.abspath(__file__)); G=os.path.dirname(T); B=os.path.join(G,"source","build"); P=os.path.join(G,"PSVR2Clarity"); AL=os.path.join(T,'alap.ini')
+os.environ['NVR_TEST_DESKTOP']=os.path.join(T,'la','asztal'); os.makedirs(os.environ['NVR_TEST_DESKTOP'],exist_ok=True) # a program parancsikonja ide kerul, nem az igazi asztalra
 def put(t,sec,k,v):
     nl='\r\n' if '\r\n' in t else '\n'; m=re.search(r'(?ms)^\[%s\]\r?\n(.*?)(?=^\[|\Z)'%re.escape(sec),t)
     if not m: t=t.rstrip()+nl+nl+'[%s]'%sec+nl; m=re.search(r'(?ms)^\[%s\]\r?\n(.*?)(?=^\[|\Z)'%re.escape(sec),t)

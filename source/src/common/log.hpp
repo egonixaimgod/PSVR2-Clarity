@@ -5,6 +5,7 @@
 namespace nvr {
 const char* AppVersion(); // "build 001" (app_version.cpp)
 const wchar_t* AppVersionW();
+int AppVersionNo(); // 1
 // Log file: %LOCALAPPDATA%\PSVR2Clarity\logs\<tag>-<exe>.log (truncated per run).
 void LogInit(const char* tag);
 void LogEnable(bool on);

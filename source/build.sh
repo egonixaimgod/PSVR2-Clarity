@@ -35,7 +35,7 @@ ENGINE="src/engine/ngx.cpp src/engine/engine.cpp src/engine/engine_fg.cpp src/en
 MH="third_party/minhook/src/buffer.c third_party/minhook/src/hook.c third_party/minhook/src/trampoline.c third_party/minhook/src/hde/hde64.c"
 XR="src/openxr/xr_layer.cpp"
 HOOK="src/hook/hook_main.cpp src/hook/openvr_hook.cpp src/hook/libovr_hook.cpp src/hook/vk_hook.cpp"
-APP="src/app/control_app.cpp src/app/ui.cpp src/app/install_state.cpp src/app/dll_check.cpp src/app/game_watch.cpp src/app/trace.cpp"
+APP="src/app/control_app.cpp src/app/ui.cpp src/app/install_state.cpp src/app/dll_check.cpp src/app/game_watch.cpp src/app/trace.cpp src/app/update.cpp"
 
 echo "== compile $V"
 for s in $COMMON $BRIDGES $ENGINE $MH $XR $HOOK $APP src/vklayer/vk_layer.cpp src/host/engine_host.cpp; do spawn compile "$s"; done

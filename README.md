@@ -29,7 +29,9 @@ Működik OpenXR-es, SteamVR-es és Oculusos játékokkal, DirectX 11, DirectX 1
 3. Nyisd meg a **DLL-ek** oldalt, és nyomd meg a **Hiányzók letöltése** gombot. Az NVIDIA fájljait nem szabad mellékelni, ezért a program magától az NVIDIA-tól tölti le őket.
 4. **A DLSS 5 fájlja külön eset:** azt egy olyan játékból veszi át, amelyik már a gépeden van, és benne van a DLSS 5. Erre való a **Keresés a gépen** gomb. Enélkül is minden más működik.
 
-Frissítésnél csomagold ki az új zipet a régire. A beállításaid megmaradnak.
+Az első indításkor a program parancsikont rak az asztalra.
+
+**Frissítés:** induláskor a program megnézi, van-e újabb build, és megkérdezi, felrakja-e. Ha a **Ne jelenjen meg többé** pipát bejelölöd, magától nem kérdez, de bal alul a **Frissítések keresése** gombbal bármikor megnézheted. A beállításaid megmaradnak.
 
 ## Használat
 
@@ -79,7 +81,7 @@ A frame generation sok videómemóriát kér, 4096-os szemenkénti felbontásná
 | 32 bites vagy rendszergazdaként indított játék | Ezeket nem támogatja |
 | A headset nem indul a PSVR2 Toolkit óta | DLL-ek oldal, **Eltávolítás**: visszakerül a Sony eredeti fájlja |
 
-Ha hibát jelentesz, csatold a naplót: a **Napló** gomb nyitja meg a mappát. Az `app-...` az ablaké, az `openxr-...` és a `hook-...` a játéké. Semmi nem megy ki a gépedről magától.
+Ha hibát jelentesz, csatold a naplót: a **Napló** gomb nyitja meg a mappát. Az `app-...` az ablaké, az `openxr-...` és a `hook-...` a játéké. A program magától csak annyit csinál a neten, hogy induláskor megkérdezi a GitHubot, van-e újabb build. Rólad vagy a gépedről nem küld adatot.
 
 ## Fordítás
 

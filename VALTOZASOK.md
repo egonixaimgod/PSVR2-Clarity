@@ -4,6 +4,12 @@ A **Következő** alá kerül, ami a legutóbbi build óta változott. A feltöl
 
 ## Következő
 
+## build 008 (2027-01-01)
+
+- Frissítés a programból: induláskor megnézi, van-e a GitHubon újabb build, és megkérdezi, felrakja-e. Egy pipával kikapcsolható. Bal alul a **Frissítések keresése** gombbal bármikor megnézheted.
+- Első indításkor parancsikont rak az asztalra. Ha már van, azt írja át, így a helyén marad.
+- A bal felső logóra kattintva a Játék oldalra jutsz.
+
 ## build 007 (2027-01-01)
 
 - Biztonsági javítás: a program már nem tölt be DLL-t a közös `C:\ProgramData` mappából, ahová a gép más felhasználója is írhat.

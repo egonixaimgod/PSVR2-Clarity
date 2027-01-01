@@ -64,8 +64,9 @@ SHA=$(git rev-parse HEAD)
 
 echo; echo "[5/5] Release: $TAG"
 mkdir -p "$(dirname "$ZIP")"; rm -f "$ZIP"
+# (a program frissitoje ezt a cimket es ezt a fajlnevet keresi: src/app/update.cpp)
 # csak a sajat fajlok: az NVIDIA DLL-jeit mindenki a program DLL-ek oldalan tolti le
-"$SYSTEMROOT/System32/tar.exe" -a -cf "$ZIP" "$ID/$ID.exe" "$ID/LICENSE" "$ID/THIRD_PARTY_NOTICES.md" "$ID/layer" "$ID/hook" "$ID/engine" "$ID/shaders"
+"$SYSTEMROOT/System32/tar.exe" --exclude "*.regi*" -a -cf "$ZIP" "$ID/$ID.exe" "$ID/LICENSE" "$ID/THIRD_PARTY_NOTICES.md" "$ID/layer" "$ID/hook" "$ID/engine" "$ID/shaders"
 OSSZEG=sha256:$(sha256sum "$ZIP" | cut -d' ' -f1)
 LEIR=source/build/kiadas/leiras.md
 {

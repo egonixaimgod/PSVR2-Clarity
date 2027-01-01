@@ -56,15 +56,6 @@ std::string Hash(const std::wstring& file, const wchar_t* alg, const std::string
     CloseHandle(f);
     return out;
 }
-// "key": "value" after `from`
-std::string JsonText(const std::string& j, const char* key, size_t from = 0) {
-    const std::string k = std::string("\"") + key + "\"";
-    size_t i = j.find(k, from);
-    if (i == std::string::npos) return {};
-    i = j.find('"', j.find(':', i + k.size()));
-    const size_t e = i == std::string::npos ? i : j.find('"', i + 1);
-    return e == std::string::npos ? std::string() : j.substr(i + 1, e - i - 1);
-}
 bool ProcessRuns(const wchar_t* exe) {
     HANDLE s = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     PROCESSENTRY32W e{sizeof e};
@@ -95,6 +86,16 @@ std::wstring VfxOf(const std::wstring& dll) {
 uint32_t U32(const std::string& s, size_t i) { uint32_t v = 0; if (i + 4 <= s.size()) memcpy(&v, s.data() + i, 4); return v; }
 uint32_t U16(const std::string& s, size_t i) { uint16_t v = 0; if (i + 2 <= s.size()) memcpy(&v, s.data() + i, 2); return v; }
 } // namespace
+
+// "key": "value" after `from`
+std::string JsonText(const std::string& j, const char* key, size_t from) {
+    const std::string k = std::string("\"") + key + "\"";
+    size_t i = j.find(k, from);
+    if (i == std::string::npos) return {};
+    i = j.find('"', j.find(':', i + k.size()));
+    const size_t e = i == std::string::npos ? i : j.find('"', i + 1);
+    return e == std::string::npos ? std::string() : j.substr(i + 1, e - i - 1);
+}
 
 int CompareVersions(const std::wstring& a, const std::wstring& b) {
     unsigned x[4] = {}, y[4] = {};

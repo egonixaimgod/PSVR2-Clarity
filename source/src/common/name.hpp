@@ -4,6 +4,8 @@
 #define APP_ID "PSVR2Clarity"
 #define APP_ID_UPPER "PSVR2CLARITY"
 #define APP_ID_LOWER "psvr2clarity"
+// Where its builds are published: the window looks here for a newer one
+#define APP_REPO "egonixaimgod/PSVR2-Clarity"
 
 #ifndef RC_INVOKED
 #pragma once

@@ -19,6 +19,10 @@ bool SetAppLayer(bool on);
 
 std::vector<std::wstring> SteamLibraries();
 
+// The program's shortcut on the desktop. One that is there is changed in its own file when it starts another copy of
+// the program, so it keeps its place and its name; `create`: a new one if there is none. May take a while: on a thread.
+void DesktopShortcut(bool create);
+
 // PlayStation VR2 eye tracking needs the PSVR2 Toolkit's driver_playstation_vr2.dll in place of Sony's, with Sony's
 // own kept next to it as driver_playstation_vr2_orig.dll. `dir`: that folder.
 enum class EyeToolkit { NoHeadset, Missing, Installed };

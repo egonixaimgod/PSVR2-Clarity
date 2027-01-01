@@ -63,6 +63,9 @@ public:
     bool Segmented(int id, const Rect& r, int& v, const std::vector<std::wstring>& items, bool enabled = true);
     bool Button(int id, const Rect& r, const std::wstring& label, bool green = false, bool enabled = true);
 
+    // while a dialog is open: what is drawn behind it takes no clicks and does not scroll
+    void Block(bool on) { blocked_ = on; }
+
     bool AnyActive() const { return active_ != 0; }
     void Invalidate();
 
@@ -71,7 +74,7 @@ private:
     void* fonts_[(int)Font::kCount] = {};
     HWND hwnd_ = nullptr;
     float scale_ = 1, mx_ = -1, my_ = -1;
-    bool down_ = false, pressed_ = false, released_ = false;
+    bool down_ = false, pressed_ = false, released_ = false, blocked_ = false;
     int active_ = 0;
     float scroll_ = 0, content_h_ = 0;
     ULONG_PTR token_ = 0;

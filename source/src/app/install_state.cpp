@@ -4,6 +4,9 @@
 #include "../common/settings.hpp"
 #include <cstdio>
 #include <cstring>
+#include <objbase.h>
+#include <shlobj.h>
+#include <shobjidl.h>
 
 namespace nvr::install {
 
@@ -56,6 +59,53 @@ bool SetAppLayer(bool on) {
     SetValue(L"SOFTWARE\\Khronos\\Vulkan\\ImplicitLayers", ExeDir() + L"\\layer\\" APP_ID_W L"_VkLayer.json", on);
     const bool ok = SetValue(L"SOFTWARE\\Khronos\\OpenXR\\1\\ApiLayers\\Implicit", ExeDir() + L"\\layer\\" APP_ID_W L"_XR.json", on);
     return ok && (!on || FileExists(ExeDir() + L"\\layer\\" APP_ID_W L"_XR.dll"));
+}
+
+void DesktopShortcut(bool create) {
+    const HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+    std::wstring desk;
+    wchar_t test[MAX_PATH] = {};
+    PWSTR p = nullptr;
+    if (GetEnvironmentVariableW(L"NVR_TEST_DESKTOP", test, MAX_PATH)) desk = test; // (the tests must not touch the real one)
+    else if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Desktop, 0, nullptr, &p)) && p) desk = p;
+    CoTaskMemFree(p);
+    const std::wstring dir = ExeDir(), exe = dir + L"\\" APP_ID_W L".exe", own = APP_NAME_W L".lnk";
+    auto ours = [](const std::wstring& path) { const size_t s = path.find_last_of(L"\\/"); return _wcsicmp(path.c_str() + (s == std::wstring::npos ? 0 : s + 1), APP_ID_W L".exe") == 0; };
+    auto write = [&](const std::wstring& file, bool there) { // false: nothing to do with this one
+        IShellLinkW* l = nullptr;
+        IPersistFile* f = nullptr;
+        bool mine = false;
+        if (SUCCEEDED(CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_IShellLinkW, (void**)&l)) && SUCCEEDED(l->QueryInterface(IID_IPersistFile, (void**)&f))) {
+            wchar_t to[MAX_PATH * 2] = {}, icon[MAX_PATH * 2] = {};
+            int n = 0;
+            if (there && SUCCEEDED(f->Load(file.c_str(), STGM_READ))) { l->GetPath(to, MAX_PATH * 2, nullptr, SLGP_RAWPATH); l->GetIconLocation(icon, MAX_PATH * 2, &n); }
+            mine = !there || ours(to) || _wcsicmp(file.c_str() + file.find_last_of(L'\\') + 1, own.c_str()) == 0;
+            if (mine && _wcsicmp(to, exe.c_str()) != 0) {
+                l->SetPath(exe.c_str());
+                l->SetWorkingDirectory(dir.c_str());
+                if (!*icon || ours(icon)) l->SetIconLocation(exe.c_str(), 0);
+                const HRESULT r = f->Save(file.c_str(), TRUE);
+                Log("shortcut: %s %s (0x%08lx)", WideToUtf8(file).c_str(), there ? "now starts this program" : "made", (unsigned long)r);
+                SHChangeNotify(there ? SHCNE_UPDATEITEM : SHCNE_CREATE, SHCNF_PATHW, file.c_str(), nullptr);
+            }
+        }
+        if (f) f->Release();
+        if (l) l->Release();
+        return mine;
+    };
+    if (!desk.empty()) {
+        std::vector<std::wstring> links;
+        WIN32_FIND_DATAW d;
+        HANDLE h = FindFirstFileW((desk + L"\\*.lnk").c_str(), &d);
+        if (h != INVALID_HANDLE_VALUE) {
+            do links.push_back(desk + L"\\" + d.cFileName); while (FindNextFileW(h, &d));
+            FindClose(h);
+        }
+        bool have = false;
+        for (const std::wstring& l : links) have |= write(l, true);
+        if (!have && create) write(desk + L"\\" + own, false);
+    }
+    if (SUCCEEDED(com)) CoUninitialize();
 }
 
 std::vector<std::wstring> SteamLibraries() {

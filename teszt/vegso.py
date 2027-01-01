@@ -3,7 +3,7 @@ from ablak import *
 import ablak,threading,numpy as np,re,shutil
 import alszem,atexit
 D=os.environ['LOCALAPPDATA']; ini=D+r'\PSVR2Clarity\config.ini'; ment=open(ini,'rb').read(); atexit.register(lambda: open(ini,'wb').write(ment)); ablak.cfg=lambda n,s: D
-import kozos; os.startfile(os.path.join(kozos.P,'PSVR2Clarity.exe')); h=None
+import kozos; open(ini,'wb').write(kozos.put(ment.decode('utf-8'),'general','update_notice','0').encode('utf-8')); os.startfile(os.path.join(kozos.P,'PSVR2Clarity.exe')); h=None
 for _ in range(100):
     h=u.FindWindowW('PSVR2Clarity.Control',None)
     if h: break

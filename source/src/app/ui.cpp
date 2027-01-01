@@ -102,6 +102,7 @@ bool Context::Message(UINT msg, WPARAM wp, LPARAM lp) {
         ReleaseCapture();
         break;
     case WM_MOUSEWHEEL:
+        if (blocked_) break;
         scroll_ = std::clamp(scroll_ - GET_WHEEL_DELTA_WPARAM(wp) / 120.f * S(72), 0.f, std::max(0.f, content_h_ - h_));
         break;
     case WM_DPICHANGED: {
@@ -325,7 +326,7 @@ void Context::Art(Pic pic, float x, float y, float size) {
 }
 
 // ---- widgets --------------------------------------------------------------------
-bool Context::Hover(const Rect& r) const { return mx_ >= 0 && r.Contains(mx_, my_); }
+bool Context::Hover(const Rect& r) const { return !blocked_ && mx_ >= 0 && r.Contains(mx_, my_); }
 
 bool Context::Click(int id, const Rect& r, bool enabled) {
     const bool hover = enabled && Hover(r);

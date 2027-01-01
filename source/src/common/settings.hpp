@@ -67,6 +67,8 @@ struct Settings {
     // ---- master + per-runtime toggles --------------------------------------
     bool enabled = true;        // "DLSS 5" master switch
     int  fork_rev = 0;          // which version of this program has set its starting values here
+    bool update_notice = true;  // the window looks for a newer build when it opens, and asks whether to change to it
+    std::wstring shortcut_for;  // the program (full path) that has already put its shortcut on the desktop
     bool openxr = true;         // OpenXR API layer (SteamVR/Oculus/Pimax/Varjo/WMR OpenXR)
     bool openvr = true;         // native OpenVR / SteamVR games (per-game hook)
     bool oculus = true;         // native Oculus LibOVR games (per-game hook)

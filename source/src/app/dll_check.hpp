@@ -67,6 +67,7 @@ constexpr UINT kChanged = WM_APP + 31;
 bool SignedBy(const std::wstring& file, const wchar_t* company); // a valid Authenticode signature of that company
 std::string Sha256(const std::wstring& file);
 std::string GitBlobSha1(const std::wstring& file);
+std::string JsonText(const std::string& json, const char* key, size_t from = 0); // "key": "value" after `from`
 bool Download(const std::wstring& url, const std::wstring& to, const std::function<void(int)>& progress, std::string* text = nullptr,
               const wchar_t* range = nullptr); // range: only these bytes of it ("100-200", "-65536": the last ones), into text
 bool Inflate(const uint8_t* in, size_t n, std::string& out, size_t size); // a zip entry's "deflate" data

@@ -160,6 +160,8 @@ bool LoadSettings(Settings& s, const std::wstring& path) {
     Reader r{ini};
     r.B("general.enabled", s.enabled);
     r.I("general.fork_rev", s.fork_rev, 0, 1000);
+    r.B("general.update_notice", s.update_notice);
+    r.W("general.shortcut_for", s.shortcut_for);
     r.B("general.openxr", s.openxr);
     r.B("general.openvr", s.openvr);
     r.B("general.oculus", s.oculus);
@@ -434,6 +436,8 @@ static std::string IniText(const Settings& s) {
     add("[general]");
     add("enabled=%d", s.enabled);
     add("fork_rev=%d", s.fork_rev);
+    add("update_notice=%d", s.update_notice);
+    add("shortcut_for=%s", WideToUtf8(s.shortcut_for).c_str());
     add("openxr=%d", s.openxr);
     add("openvr=%d", s.openvr);
     add("oculus=%d", s.oculus);

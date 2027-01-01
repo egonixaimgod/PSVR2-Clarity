@@ -10,7 +10,7 @@ Ezeket a program gazdája kérte, nem vezethetők le a kódból, és minden vál
 
 - **Ami az ablakban be van állítva, pontosan az történik.** Nincs rejtett korlát, fps-cél vagy magától állítódó érték. Ha túl sok a gépnek, a felhasználó vesz vissza belőle, nem a program.
 - **Univerzális.** Többen használják, többféle géppel és játékkal. Nem egy gépre vagy egy játékra hangoljuk.
-- **Nyitott ablak nélkül semmi nem fut**: nincs autostart, szolgáltatás, ottmaradó réteg. Nyitott ablaknál sem történik semmi, amíg egy kapcsoló nincs bekapcsolva, és minden indulás kikapcsolva kezdődik.
+- **Nyitott ablak nélkül semmi nem fut**: nincs autostart, szolgáltatás, ottmaradó réteg. Nyitott ablaknál sem történik semmi, amíg egy kapcsoló nincs bekapcsolva, és minden indulás kikapcsolva kezdődik. Kivétel, a gazdája kérésére: induláskor megnézi, van-e újabb build (kikapcsolható), és az első indításkor parancsikont rak az asztalra.
 - **Két nagy kapcsoló, egyszerre csak az egyik**: DLSS 5 / Without DLSS 5. Ha egyik sincs bekapcsolva, csak a Post-processing működhet, a saját kapcsolójával.
 - **Foveated**: a kiválasztott rész mindig teljes felbontású, a többi a második csúszka szerinti. A DLSS 5, a DLSS és a frame generation az egész képre rámegy; a Ray Reconstruction és a Super Resolution csak az éles részen fut. Ez szándékos.
 - **Felület**: rövid, hétköznapi magyar szövegek, minden beállítás alatt egy kis magyarázattal; chess.com-szerű sötét kinézet. VR-ban megjelenő panel nincs, és ne is legyen.
@@ -49,6 +49,8 @@ python katt.py                      # az ablak minden gombja
 python elo.py ketto                 # átkapcsolások játék közben; fgfov: foveated állítgatása frame generation mellett
 python ovr.py dlss5                 # SteamVR-es játék (fg, post, vrs25, ...)
 python kinez.py                     # az ablak képei a README-hez (kepek/)
+python frissites.py                 # frissítés a valódi GitHubról; előtte: VERZIO=1 bash build.sh, telep.sh
+bash frissites.sh                   # a frissítő hibás csomagokkal
 python szem.py                      # szemkövetés hamis Toolkit-szerverrel
 python fgteszt.py x2 nehez4         # a frame generation egyenletessége
 python fgkep.py fix50 gyors         # a készített köztes kép összevetése az igazival
@@ -56,7 +58,7 @@ MIND=1 MOZOG=1 FG=2 python verseny.py 2   # minden egyszerre, ugráló tekintett
 ```
 
 - A játékot egy helyettesítő program játssza (`src/playa.cpp` -> `playa/PlayaVR.exe`, fordítása: `ford.sh`), ami az OpenXR futtatókörnyezetet is utánozza. A kapcsolói környezeti változók (`MP` hossz, `KOTES`, `VRAM`, ...).
-- Minden teszt saját `LOCALAPPDATA`-t kap (`teszt/la/<név>`), ott van a naplója is. **Kivétel a `vegso.py`**: az a kész programot futtatja a felhasználó valódi beállításaival, és a végén visszaírja őket.
+- Minden teszt saját `LOCALAPPDATA`-t kap (`teszt/la/<név>`), ott van a naplója is, és saját „asztalt" (`NVR_TEST_DESKTOP`), hogy a parancsikon ne az igazira kerüljön. **Kivétel a `vegso.py`**: az a kész programot futtatja a felhasználó valódi beállításaival, és a végén visszaírja őket.
 - Időt mérő tesztet egyedül futtass, fordítás közben soha. Előtte nézd meg, nem fut-e a felhasználó programja vagy VR játéka.
 - Ha az ablak elrendezése változik, a `katt.py` és a `vegso.py` koordinátái is változnak (96 DPI-s, görgetés nélküli helyek).
 - Ha egy teszt fél percig „áll", valószínűleg shadert fordít: `telep.sh` nélkül hiányzik a gyorsítótára.
@@ -67,6 +69,7 @@ MIND=1 MOZOG=1 FG=2 python verseny.py 2   # minden egyszerre, ugráló tekintett
 **Az út a játéktól a headsetig:** belépési pont -> `bridge` -> `EngineApi::Plan/Submit` -> `bridge` vissza a játék képébe.
 
 - **Ablak** (`src/app`, `PSVR2Clarity.exe`): az egyetlen program, amit a felhasználó indít. A nyitott ablak jele a `Local\PSVR2Clarity.ControlPanel` mutex. Amíg nyitva van, regisztrálja az OpenXR és a Vulkan réteget a HKCU-ba, bezáráskor leveszi. A `game_watch.cpp` egy szála tölti be a hook DLL-t a SteamVR-es és Oculusos játékokba (csalásvédelem mellett soha). A felület immediate-mode, GDI+-szal (`ui.cpp`).
+- **Frissítő** (`src/app/update.cpp`): a GitHub legújabb release-ét nézi (`build-00N` címke, `PSVR2Clarity.zip`), ezeket a `source/kiadas.sh` készíti, a kettőnek egyeznie kell. Az SHA-256 ellenőrzés után a futó program fájljait átnevezi (`*.regi`), az újakat a helyükre teszi, és újraindul. Ha bármelyik elakad, mindet visszarakja. A `.regi` fájlokat a következő indulás törli.
 - **Belépési pontok**: `openxr/xr_layer.cpp` (OpenXR API réteg), `hook/openvr_hook.cpp` és `hook/libovr_hook.cpp` (befecskendezett hook). Mindháromnak saját frame generation presentere van, ezért egy ottani változtatást általában mindhárom helyen el kell végezni.
 - **Kapu** (`common/runtime_state.cpp`, `Runtime::Gate`): a játékban futó részek itt tudják meg, nyitva van-e az ablak, és melyik kapcsoló él. Zárt ablaknál minden kikapcsolt állapotú beállítást kap. Új funkciót ide is be kell kötni, hogy kikapcsolva tényleg ne fusson.
 - **Bridge** (`src/bridge`): egy szem képét viszi a játék API-jából a motorba és vissza, megosztott D3D12 textúrákkal. A `game_vrs.cpp` a játék saját rajzolását is foveálja (VRS).

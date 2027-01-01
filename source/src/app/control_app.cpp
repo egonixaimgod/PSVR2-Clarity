@@ -8,6 +8,7 @@
 #include "install_state.hpp"
 #include "dll_check.hpp"
 #include "trace.hpp"
+#include "update.hpp"
 #include "../common/hotkeys.hpp"
 #include "../common/pvr_gaze.hpp"
 #include "../common/settings.hpp"
@@ -20,6 +21,7 @@
 #include <objbase.h>
 #include <shellapi.h>
 #include <string>
+#include <thread>
 #include <vector>
 
 using namespace nvr;
@@ -64,6 +66,9 @@ struct App {
     HotkeyService hotkeys{"panel"};
     StatusReader status;
     dll::Checker* dlls = nullptr;
+    update::Updater* updater = nullptr;
+    bool update_open = false, restart = false; // the "there is a newer build" box; the program was changed for it
+    std::wstring update_note;                  // why it cannot start now
     bool painting = false, layer_ok = false;
     int page = kGame;
     std::wstring toast;
@@ -135,6 +140,8 @@ struct App {
         return best;
     }
     void Paint(float w, float h);
+    void UpdateBox(float W, float H);
+    bool UpdateBusy() { const update::State u = updater->Get().state; return u == update::State::Fetching || u == update::State::Ready; }
     // the pages; x, w: their column, y: where they start. Each returns where it ends.
     float PageGame(float x, float y, float w, const StatusSlot* game);
     float PageLook(float x, float y, float w);
@@ -389,6 +396,7 @@ void App::Paint(float width, float height) {
     const float k = ui.Dpi(), W = width / k, H = height / k, x = kSide + 24, w = W - x - 24;
     const bool nr = s.enabled && !s.dlss_only, only = s.enabled && s.dlss_only;
     const StatusSlot* game = Game();
+    ui.Block(update_open);
 
     // ---- the two switches, one at a time
     float y = 22;
@@ -449,6 +457,9 @@ void App::Paint(float width, float height) {
 
     // ---- the sidebar
     ui.Fill(Side(0, 0, kSide, H), color::Side);
+    const Rect home = Side(10, 10, kSide - 20, 56); // the logo leads to the first page
+    if (ui.Hover(home)) ui.Fill(home, 0xFF302E2B, 7 * k);
+    if (ui.Click(79, home)) { page = kGame; ui.ScrollTop(); ui.Invalidate(); }
     const Rect logo = Side(20, 20, 34, 34);
     ui.Art(Pic::Headset, logo.x, logo.y, logo.w);
     static const std::wstring app = APP_NAME_W; // "PSVR2" in white, the rest of it in green
@@ -472,7 +483,7 @@ void App::Paint(float width, float height) {
         ui.Art(Pic::Warn, p.x, p.y, p.w);
         break;
     }
-    ui.Card(Side(12, H - 142, kSide - 24, 72));
+    ui.Card(Side(12, H - 190, kSide - 24, 72));
     std::wstring name = L"Nincs VR játék", sub = L"Indíts el egyet";
     uint32_t dot = color::Faint;
     if (!layer_ok) { name = L"Nem tudok csatlakozni"; sub = L"Nézd meg a DLL-ek oldalt"; dot = color::Bad; }
@@ -484,9 +495,10 @@ void App::Paint(float width, float height) {
         sub = b;
         dot = s.enabled || s.post ? color::Good : color::Muted;
     }
-    ui.Circle(30 * k, (H - 142 + 25) * k, 5 * k, dot);
-    ui.Text(Side(42, H - 142 + 12, kSide - 62, 26), name, Font::Label, color::Text);
-    ui.Text(Side(42, H - 142 + 36, kSide - 62, 22), sub, Font::Small, color::Muted);
+    ui.Circle(30 * k, (H - 190 + 25) * k, 5 * k, dot);
+    ui.Text(Side(42, H - 190 + 12, kSide - 62, 26), name, Font::Label, color::Text);
+    ui.Text(Side(42, H - 190 + 36, kSide - 62, 22), sub, Font::Small, color::Muted);
+    if (ui.Button(51, Side(12, H - 104, kSide - 24, 40), updater->Get().state == update::State::Checking ? L"Keresem..." : L"Frissítések keresése")) updater->Check(true);
     if (ui.Button(50, Side(12, H - 56, kSide - 24, 40), L"Napló")) deferred.Later([this] {
         ShellExecuteW(hwnd, nullptr, L"explorer.exe", (L"\"" + LogDir() + L"\"").c_str(), nullptr, SW_SHOWNORMAL);
     });
@@ -497,6 +509,50 @@ void App::Paint(float width, float height) {
         ui.Fill(r, 0xFF1D1C1A, 9 * k);
         ui.Stroke(r, 0xFF5E5B57, 9 * k, k);
         ui.Text(r, toast, Font::Label, color::Text, 1);
+    }
+    if (update_open) {
+        ui.Block(false);
+        UpdateBox(W, H);
+        ui.Block(update_open);
+    }
+}
+
+// "There is a newer build": asked every time the window opens, until the tick says not to
+void App::UpdateBox(float W, float H) {
+    const float k = ui.Dpi(), w = 460, h = 262, x = (W - w) / 2, y = std::max(8.f, (H - h) / 2);
+    const update::View v = updater->Get();
+    const bool busy = UpdateBusy();
+    ui.Fill(Side(0, 0, W, H), 0xA0000000);
+    const Rect box = Side(x, y, w, h);
+    ui.Fill({box.x, box.y + 5 * k, box.w, box.h}, 0x60000000, 10 * k);
+    ui.Card(box);
+    const Rect p = Side(x + 22, y + 22, 36, 36);
+    ui.Art(Pic::Headset, p.x, p.y, p.w);
+    wchar_t b[96];
+    swprintf(b, 96, L"Nálad: %ls  ·  Elérhető: build %03d", AppVersionW(), v.build);
+    ui.Text(Side(x + 74, y + 16, w - 94, 26), L"Új verzió érhető el", Font::Title, color::Text);
+    ui.Text(Side(x + 74, y + 42, w - 94, 22), b, Font::Body, color::Muted);
+    if (busy) {
+        swprintf(b, 96, L"Letöltés... %d%%", v.progress);
+        ui.Text(Side(x + 24, y + 82, w - 48, 20), v.state == update::State::Ready ? L"Kész, újraindul..." : b, Font::Small, color::Soft);
+        ui.Fill(Side(x + 24, y + 108, w - 48, 8), color::Well, 4 * k);
+        ui.Fill(Side(x + 24, y + 108, (w - 48) * v.progress / 100.f, 8), color::Green, 4 * k);
+    } else {
+        const std::wstring bad = !update_note.empty() ? update_note : v.state == update::State::Failed ? v.error : L"";
+        ui.Text(Side(x + 24, y + 80, w - 48, 42), bad.empty() ? L"A program letölti, kicseréli magát, és újraindul. Minden beállításod megmarad." : bad, Font::Small, bad.empty() ? color::Soft : color::Bad, 0, true);
+    }
+    const Rect row = Side(x + 16, y + 134, w - 32, 48), tick = Side(x + 24, y + 142, 20, 20);
+    if (ui.Hover(row) && !busy) ui.Fill(row, 0x14FFFFFF, 7 * k);
+    if (s.update_notice) { ui.Fill(tick, color::Well, 5 * k); ui.Stroke(tick, 0xFF6F6C68, 5 * k, k); }
+    else ui.Art(Pic::Check, tick.x, tick.y, tick.w);
+    ui.Text(Side(x + 56, y + 137, w - 90, 22), L"Ne jelenjen meg többé", Font::Label, color::Text);
+    ui.Text(Side(x + 56, y + 158, w - 90, 18), L"A Frissítések keresése gombbal akkor is megnézheted.", Font::Small, color::Muted);
+    if (ui.Click(60, row, !busy)) { s.update_notice = !s.update_notice; Save(); }
+    if (ui.Button(61, Side(x + w - 138, y + h - 60, 118, 40), L"Később", false, !busy)) { update_open = false; ui.Invalidate(); }
+    if (ui.Button(62, Side(x + w - 272, y + h - 60, 124, 40), L"Frissítés", true, !busy)) {
+        update_note = Game() ? L"Fut egy VR játék. Zárd be, és nyomd meg újra." : L"";
+        if (update_note.empty()) updater->Fetch();
+        ui.Invalidate();
     }
 }
 
@@ -518,6 +574,7 @@ void Clean(Settings& s) {
     Settings d;
     VodkaLook(d);
     d.fork_rev = 1;
+    d.update_notice = s.update_notice; d.shortcut_for = s.shortcut_for;
     // the Game page
     d.dlss_only = s.dlss_only;
     d.dlss_sr = s.dlss_sr; d.dlss_sr_mode = s.dlss_sr_mode; d.dlss_rr = s.dlss_rr;
@@ -585,6 +642,8 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         a.ui.Attach(hwnd);
         a.dlls = new dll::Checker(hwnd); // (lives as long as the program: its thread may still run)
         a.dlls->Check(a.Paths(), false);
+        a.updater = new update::Updater(hwnd);
+        if (a.s.update_notice) a.updater->Check(false);
         StyleWindow(hwnd);
         SetTimer(hwnd, 1, 500, nullptr);
         SetTimer(hwnd, 2, 3000, nullptr);
@@ -599,6 +658,19 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     case dll::kChanged:
         if (!a.dlls->Busy()) { a.TakePaths(); a.Refresh(); a.NoteDlls(); }
         a.ui.Invalidate();
+        return 0;
+    case update::kChanged: {
+        const update::View v = a.updater->Get();
+        if (v.state == update::State::Ready && !a.restart) {
+            if (a.updater->Swap()) { a.restart = true; DestroyWindow(hwnd); return 0; }
+        } else if (v.state == update::State::Found) { a.update_open = true; a.update_note.clear(); }
+        else if (!a.update_open && v.by_hand && v.state == update::State::None) a.Toast(std::wstring(L"Nincs újabb, a legfrissebb van meg (") + AppVersionW() + L")");
+        else if (!a.update_open && v.by_hand && v.state == update::State::Failed) a.Toast(v.error);
+        a.ui.Invalidate();
+        return 0;
+    }
+    case WM_KEYDOWN:
+        if (wp == VK_ESCAPE && a.update_open && !a.UpdateBusy()) { a.update_open = false; a.ui.Invalidate(); }
         return 0;
     case kRunDeferred:
         a.deferred.Run();
@@ -646,7 +718,10 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 
 } // namespace
 
-int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
+int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR args, int show) {
+    DWORD before = 0; // started by the build this one replaced: that one closes first
+    if (args && swscanf(args, L"/frissitve %lu", &before) == 1)
+        if (HANDLE p = OpenProcess(SYNCHRONIZE, FALSE, before)) { WaitForSingleObject(p, 15000); CloseHandle(p); }
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     // (the layer and the hook look for this name: they work only while it exists)
     HANDLE single = CreateMutexW(nullptr, TRUE, L"Local\\" APP_ID_W L".ControlPanel");
@@ -654,16 +729,20 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
         if (HWND w = FindWindowW(APP_ID_W L".Control", nullptr)) { ShowWindow(w, SW_RESTORE); SetForegroundWindow(w); }
         return 0;
     }
-    (void)single;
     App& a = g_app;
     LoadSettings(a.s);
     Clean(a.s);
     a.Refresh();
+    const std::wstring me = install::ExeDir() + L"\\" APP_ID_W L".exe";
+    const bool first = _wcsicmp(a.s.shortcut_for.c_str(), me.c_str()) != 0; // the first start from here
+    a.s.shortcut_for = me;
     SaveSettings(a.s);
+    update::CleanUp();
     PlaceShaders();
     LogInit("app");
     a.NoteSettings();
     a.watcher.Poll(a.s);
+    std::thread([first] { install::DesktopShortcut(first); }).detach();
     a.layer_ok = install::SetAppLayer(true);
     Log("window: opened, the OpenXR / Vulkan layers are %s", a.layer_ok ? "registered" : "NOT REGISTERED");
     // SteamVR (OpenVR) games: found and joined by a thread of this window, gone with it
@@ -697,5 +776,13 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
     if (games) WaitForSingleObject(games, 1500);
     if (trace) WaitForSingleObject(trace, 1500);
     Log("window: closed");
+    if (a.restart) { // the new build, in the place of this one
+        CloseHandle(single);
+        std::wstring cmd = L"\"" + me + L"\" /frissitve " + std::to_wstring(GetCurrentProcessId());
+        STARTUPINFOW si{sizeof si};
+        PROCESS_INFORMATION pi{};
+        if (CreateProcessW(me.c_str(), cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, install::ExeDir().c_str(), &si, &pi)) { CloseHandle(pi.hThread); CloseHandle(pi.hProcess); }
+        else Log("update: the new build did not start (%lu)", GetLastError());
+    }
     return 0;
 }

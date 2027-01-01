@@ -7,4 +7,5 @@
 namespace nvr {
 const char* AppVersion() { return APP_VERSION; }
 const wchar_t* AppVersionW() { return APP_WIDE(APP_VERSION); }
+int AppVersionNo() { return APP_VERSION_NO; }
 } // namespace nvr
