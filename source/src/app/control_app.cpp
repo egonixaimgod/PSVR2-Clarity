@@ -52,6 +52,15 @@ float OuterStep(float v) {
     return best;
 }
 
+// How wide an eye image games can be asked for. 0: as SteamVR says; kPsvr2: what SteamVR gives a PSVR2 at 100%;
+// 4096: one eye of an 8K side-by-side video, and the half, one and a half times and twice of it
+constexpr int kPsvr2 = 3400, kEye[] = {0, 2048, kPsvr2, 4096, 6144, 8192};
+int EyeStep(int v) { // the nearest of them (the smaller, when it is halfway)
+    int best = 0;
+    for (int i = 1; i < (int)std::size(kEye); ++i) if (std::abs(v - kEye[i]) < std::abs(v - kEye[best])) best = i;
+    return best;
+}
+
 constexpr float kNote = 42; // the two small lines at the bottom of a card: what it is for
 constexpr float kW = 1090, kH = 912, kSide = 214; // the window's content and its sidebar, unscaled
 
@@ -199,11 +208,13 @@ float App::PageGame(float x, float y, float w, const StatusSlot* game) {
     if (ui.Segmented(14, R(x + w - 290, y + 19, 270, 38), s.vsr, {L"Ki", L"1", L"2", L"3", L"4"})) Save();
     if (s.vsr) {
         ui.Text(R(x + 74, y + 73, w - 74 - 380, 38), L"Mekkora videót nézel? Játéknál hagyd az elsőn.", Font::Body, color::Soft);
-        if (ui.Segmented(15, R(x + w - 370, y + 73, 350, 38), s.vsr_source, {L"Játék", L"4K", L"5.7K", L"6K", L"8K"})) Save();
+        static const int kVideo[] = {0, 5, 1, 3, 4, 6}; // (settings.hpp)
+        int video = (int)(std::find(std::begin(kVideo), std::end(kVideo), s.vsr_source) - kVideo);
+        if (ui.Segmented(15, R(x + w - 370, y + 73, 350, 38), video, {L"Játék", L"2K", L"4K", L"6K", L"8K", L"10K"})) { s.vsr_source = kVideo[video]; Save(); }
         y += 54;
     }
     y += 76 + kNote + 10;
-    Note(x, y - 10, w, s.vsr ? L"Eltünteti a videó tömörítési hibáit, és élesebbre rajzolja. Az 1-4 az erőssége. A videó méreténél azt válaszd, amekkora a fájlod, ebből tudja, mennyi a valódi részlet. Foveated mellett csak az éles részen fut."
+    Note(x, y - 10, w, s.vsr ? L"Eltünteti a videó tömörítési hibáit, és élesebbre rajzolja. Az 1-4 az erőssége. A videó méreténél a fájlodhoz legközelebbit válaszd, ebből tudja, mennyi a valódi részlet. Foveated mellett csak az éles részen fut."
                              : L"Főleg videónézéshez: eltünteti a tömörítés kockáit, és élesebbre rajzolja a képet. Az 1-4 az erőssége. Foveated mellett csak az éles részen fut.");
     int fg = s.fg_on ? std::clamp(s.fg_mode, 0, 2) + 1 : 0;
     Head(x, y, w, 76 + kNote, Pic::Forward, L"Frame generation", fg >= 2 && OlderRtx() ? L"RTX 50 alatt a plusz kockákat az FSR csinálja, nem a DLSS." : L"Köztes képkockákat készít, simább tőle a mozgás.", 300);
@@ -214,13 +225,13 @@ float App::PageGame(float x, float y, float w, const StatusSlot* game) {
     }
     y += 76 + kNote + 10;
     Note(x, y - 10, w, L"A játék két képe közé rajzol továbbiakat: 2x egyet, 3x kettőt, 4x hármat. Ez is a kártyát terheli, ezért a játék saját fps-e csökken tőle, és több videómemória kell hozzá. Foveated mellett az egész képen megy, az éles részen teljes felbontásban.");
-    static const int kEye[] = {0, 3072, 4096, 5120, 6144};
-    int ew = 0;
-    for (int i = 1; i < 5; ++i) if (s.eye_width >= kEye[i]) ew = i;
-    Head(x, y, w, 76 + kNote, Pic::Gauge, L"Játék felbontása szemenként", L"Előbb kapcsold be fent, és utána indítsd a játékot.", 380);
-    if (ui.Segmented(13, R(x + w - 370, y + 19, 350, 38), ew, {L"Eredeti", L"3072", L"4096", L"5120", L"6144"})) { s.eye_width = kEye[ew]; Save(); }
+    int ew = EyeStep(s.eye_width);
+    const std::wstring wide = std::to_wstring(kEye[ew]);
+    Head(x, y, w, 76 + kNote, Pic::Gauge, L"Játék felbontása szemenként",
+         ew == 0 ? std::wstring(L"Amennyit a SteamVR ad.") : kEye[ew] == kPsvr2 ? wide + L" képpont széles, a SteamVR 100%-a PSVR2-n." : wide + L" képpont széles szemenként.", 380);
+    if (ui.Segmented(13, R(x + w - 370, y + 19, 350, 38), ew, {L"Eredeti", L"2048", L"PSVR2", L"4096", L"6144", L"8192"})) { s.eye_width = kEye[ew]; Save(); }
     y += 76 + kNote + 10;
-    Note(x, y - 10, w, L"Ekkora képet rajzol a játék egy szemnek. Nagyobb szám: élesebb, de lassabb. A játék csak induláskor kérdezi meg, menet közben nem változik. Az Eredeti azt hagyja, amit a SteamVR ad, a SteamVR saját beállítását a program nem írja át.");
+    Note(x, y - 10, w, L"Ekkora képet rajzol a játék. Nagyobb: élesebb, de lassabb. Csak induláskor kérdezi meg, ezért előbb állítsd be és kapcsold be fent, utána indítsd a játékot. A SteamVR saját beállítását a program nem írja át.");
 
     const bool eye = s.center == CenterMode::EyeTracking;
     const float fh = (s.foveated ? 198 : 76) + kNote;
@@ -579,8 +590,8 @@ void Clean(Settings& s) {
     d.dlss_only = s.dlss_only;
     d.dlss_sr = s.dlss_sr; d.dlss_sr_mode = s.dlss_sr_mode; d.dlss_rr = s.dlss_rr;
     d.fg_on = s.fg_on; d.fg_mode = std::min(s.fg_mode, 2);
-    d.eye_width = s.eye_width;
-    d.vsr = s.vsr; d.vsr_source = s.vsr_source;
+    d.eye_width = kEye[EyeStep(s.eye_width)];
+    d.vsr = s.vsr; d.vsr_source = s.vsr_source == 2 ? 3 : s.vsr_source; // (5.7K is not offered any more: 6K)
     d.foveated = s.foveated; d.center = s.center;
     d.fovea_width = std::max(0.3f, s.fovea_width); d.fovea_height = std::min(1.f, d.fovea_width * 0.916f);
     d.outer_scale = OuterStep(s.outer_scale);

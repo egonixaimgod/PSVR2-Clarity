@@ -3462,8 +3462,8 @@ static XrResult Impl_xrEnumerateViewConfigurationViews(XrInstance instance, XrSy
     for (int e = 0; e < 2; ++e) { views[e].recommendedImageRectWidth = nw; views[e].recommendedImageRectHeight = nh; }
     static std::atomic<uint64_t> told{0};
     const uint64_t k = (uint64_t)ow << 48 | (uint64_t)oh << 32 | (uint64_t)nw << 16 | nh;
-    if (told.exchange(k) != k) Log("openxr: the app asked for the eye image size - %ux%u instead of the runtime's %ux%u (Eye width %d, the app's own scale %.2f)",
-                                   nw, nh, ow, oh, s.eye_width, scale);
+    if (told.exchange(k) != k) Log("openxr: the app asked for the eye image size - %ux%u instead of the runtime's %ux%u (Eye width %d, the app's own scale %.2f, the runtime takes up to %ux%u)",
+                                   nw, nh, ow, oh, s.eye_width, scale, views[0].maxImageRectWidth, views[0].maxImageRectHeight);
     return r;
 }
 

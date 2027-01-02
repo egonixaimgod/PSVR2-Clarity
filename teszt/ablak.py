@@ -16,7 +16,7 @@ class Ablak:
             s.h=u.FindWindowW('PSVR2Clarity.Control',None)
             if s.h: break
             time.sleep(.05)
-        assert s.h,'nincs ablak'; s.k=u.GetDpiForWindow(s.h)/96; time.sleep(.3)
+        assert s.h,'nincs ablak'; u.SetWindowPos(s.h,1,0,0,0,0,0x13); s.k=u.GetDpiForWindow(s.h)/96; time.sleep(.3)
     def katt(s,x,y):
         n=max(0,math.ceil((y-850)/72)) # ami lejjebb van az oldalon: odagorget, kattint, visszagorget
         for _ in range(n): u.SendMessageW(s.h,0x20A,(-120&0xFFFF)<<16,0)

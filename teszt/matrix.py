@@ -20,6 +20,8 @@ def S(l=4,q=4): return {'nr.vsr':l,'nr.vsr_source':q,'nr.vsr_dll':V}
 M.update({'s0':{**N,'foveated.enabled':0},'s1':{**N,'foveated.enabled':0,**S()},'s2':{**N,'foveated.enabled':0,**S(4,1)},'s3':{**N,**F(.55,.5),**S()},'s4':{**F(.55,.5),**S()},'s5':{'nr.dlss_only':0,**F(.55,.5),**S()},
  's6':{**F(.55,.5),**S(),'framegen.enabled':1},'s7':{'nr.dlss_only':0,**F(.55,.5),**S(),'advanced.engine_host':1},'s8':{**N,'foveated.enabled':0,**S(4,0)},'s9':{**N,'foveated.enabled':0,**S(1,4)},'s20':{**N,'foveated.enabled':0},
  'sp':{'nr.dlss_only':0,**F(.55,.5),**S(),'post.enabled':1,'post.sharpen':'0.300','post.detail':'0.300'},'sq':{'foveated.enabled':0,'nr.dlss_sr_mode':1,**S(4,1)},'sr':{**N,'foveated.enabled':0,**S(2,4)},'st':{**N,'foveated.enabled':0,**S(3,4)}})
+for e in (0,2048,3400,4096,6144,8192): R={'general.eye_width':e}; M.update({'e%d'%e:{**F(.55,.5),**R},'t%d'%e:{'foveated.enabled':0,**R},'m%d'%e:{'nr.dlss_only':0,**F(.55,.5),'framegen.enabled':1,**S(),**R}}) # a jatek felbontasa: e foveated, t egesz kep, m minden egyszerre
+for q,x in ((5,'2k'),(1,'4k'),(3,'6k'),(4,'8k'),(6,'10k')): M['q_'+x]={**N,'foveated.enabled':0,**S(4,q)}; M['qf_'+x]={**N,**F(.55,.5),**S(4,q)} # a video merete
 KEP={'s2':'video4k.ppm','s20':'video4k.ppm','sq':'video4k.ppm'}; igaz=None
 src=None
 def hf(a): # finom reszletek: szomszedos pixelek kulonbsege

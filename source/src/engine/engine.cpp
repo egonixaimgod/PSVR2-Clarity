@@ -1538,9 +1538,9 @@ bool Engine::Plan(const EyeInput& in, EyePlan& out) {
     // eye's own) - the network makes the eye's size of it. 1:1 when the video is not smaller, or for a game.
     uint32_t vw = 0, vh = 0, vk = 0;
     if (vsr) {
-        static constexpr float kVideo[] = {0.f, 4096.f, 5760.f, 6144.f, 8192.f};
+        static constexpr float kVideo[] = {0.f, 4096.f, 5760.f, 6144.f, 8192.f, 2048.f, 10240.f};
         const float span = FovUsable(in.fov) ? in.fov.right - in.fov.left : 2.3f; // (tangents)
-        const float up = s.vsr_source > 0 ? 16.f * (float)W * 6.2831853f / (kVideo[std::clamp(s.vsr_source, 1, 4)] * span) : 16.f; // (sixteenths)
+        const float up = s.vsr_source > 0 ? 16.f * (float)W * 6.2831853f / (kVideo[std::clamp(s.vsr_source, 1, 6)] * span) : 16.f; // (sixteenths)
         vk = (uint32_t)std::clamp(up + 0.1f, 16.f, 128.f);
         // (a view that changes a hair from frame to frame makes no new model)
         if (e->vk && s.vsr_source > 0 && up > (float)e->vk - 0.3f && up < (float)e->vk + 1.3f) vk = e->vk;

@@ -4,6 +4,11 @@ A **Következő** alá kerül, ami a legutóbbi build óta változott. A feltöl
 
 ## Következő
 
+## build 010 (2027-01-02)
+
+- Játék felbontása szemenként: Eredeti, 2048, PSVR2 (3400, ennyi a SteamVR 100%-a PSVR2-n), 4096, 6144, 8192.
+- RTX Super Resolution, a videó mérete: Játék, 2K, 4K, 6K, 8K, 10K.
+
 ## build 009 (2027-01-02)
 
 - Az egér kézre vált, ha olyan helyen áll, amire rá lehet kattintani.

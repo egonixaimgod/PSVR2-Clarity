@@ -104,7 +104,7 @@ struct Settings {
     bool  dlss_only = false;
     // RTX Video Super Resolution (nvngx_vsr.dll, NGX feature 16) on the game's picture, before everything else:
     // 0 off, 1..4 as the "Quality" in NVIDIA's own settings; vsr_source: how large the video being watched is (0: 1:1,
-    // 1 4K, 2 5.7K, 3 6K, 4 8K - the whole file's width; its picture is made that size again, then scaled up by the network)
+    // 1 4K, 2 5.7K, 3 6K, 4 8K, 5 2K, 6 10K - the whole file's width; its picture is made that size again, then scaled up by the network)
     int   vsr = 0;
     int   vsr_source = 0;
     std::wstring vsr_dll;

@@ -5,7 +5,7 @@ import matrix_alap as MA, numpy as np, re
 from kozos import log
 Image.MAX_IMAGE_PIXELS=None; src=np.array(Image.open(os.path.join(T,'kep','video8k.ppm')))
 B={**MA.A,'nr.vsr_dll':MA.V,**MA.F(.55,.5)}
-K={'ki':(0,{}),'dlss5':(400,{}),'nelkul':(900,{}),'fg':(900,{'framegen.enabled':1,'framegen.mode':0}),'sr':(900,{'nr.vsr':4,'nr.vsr_source':4,'nr.dlss_sr':0,'nr.dlss_rr':0}),'w3072':(900,{'general.eye_width':3072}),'host':(400,{'advanced.engine_host':1}),'vrs100':(900,{'nr.dlss_sr':0,'nr.dlss_rr':0,**MA.F(.4,1)}),'vrs25':(900,{'nr.dlss_sr':0,'nr.dlss_rr':0,**MA.F(.4,.25)}),'vrskesobb':(-900,{'nr.dlss_sr':0,'nr.dlss_rr':0,**MA.F(.4,.25)}),'post':(0,{'post.enabled':1,'post.sharpen':.5})}
+K={'ki':(0,{}),'dlss5':(400,{}),'nelkul':(900,{}),'fg':(900,{'framegen.enabled':1,'framegen.mode':0}),'sr':(900,{'nr.vsr':4,'nr.vsr_source':4,'nr.dlss_sr':0,'nr.dlss_rr':0}),'w3400':(900,{'general.eye_width':3400}),'w3072':(900,{'general.eye_width':3072}),'host':(400,{'advanced.engine_host':1}),'vrs100':(900,{'nr.dlss_sr':0,'nr.dlss_rr':0,**MA.F(.4,1)}),'vrs25':(900,{'nr.dlss_sr':0,'nr.dlss_rr':0,**MA.F(.4,.25)}),'vrskesobb':(-900,{'nr.dlss_sr':0,'nr.dlss_rr':0,**MA.F(.4,.25)}),'post':(0,{'post.enabled':1,'post.sharpen':.5})}
 hf=lambda a:(np.abs(np.diff(a.mean(2),axis=1)).mean()+np.abs(np.diff(a.mean(2),axis=0)).mean())
 for n in nevek:
     x,s=K[n]; a=Ablak('ovr_'+n,{**B,**s}); time.sleep(.8)

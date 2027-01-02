@@ -249,7 +249,7 @@ bool LoadSettings(Settings& s, const std::wstring& path) {
     r.W("nr.dlss_rr_dll", s.dlss_rr_dll);
     r.B("nr.dlss_only", s.dlss_only);
     r.I("nr.vsr", s.vsr, 0, 4);
-    r.I("nr.vsr_source", s.vsr_source, 0, 4);
+    r.I("nr.vsr_source", s.vsr_source, 0, 6);
     r.W("nr.vsr_dll", s.vsr_dll);
     r.B("nr.pass_balance", s.nr_pass_balance);
     r.I("nr.upscale_filter", s.nr_upscale_filter, 0, 3);
@@ -473,7 +473,7 @@ static std::string IniText(const Settings& s) {
     add("dlss_rr_dll=%s", WideToUtf8(s.dlss_rr_dll).c_str());
     add("; 1 = without DLSS 5: DLSS / Ray Reconstruction on the game's own picture (dlss_sr=1 needed)");
     add("dlss_only=%d", s.dlss_only);
-    add("; RTX Video Super Resolution on the game's picture (nvngx_vsr.dll): 0 off, 1..4 quality; vsr_source: the video's size, 0 1:1, 1 4K, 2 5.7K, 3 6K, 4 8K");
+    add("; RTX Video Super Resolution on the game's picture (nvngx_vsr.dll): 0 off, 1..4 quality; vsr_source: the video's size, 0 1:1, 1 4K, 2 5.7K, 3 6K, 4 8K, 5 2K, 6 10K");
     add("vsr=%d", s.vsr);
     add("vsr_source=%d", s.vsr_source);
     add("vsr_dll=%s", WideToUtf8(s.vsr_dll).c_str());
